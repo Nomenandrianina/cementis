@@ -1,24 +1,39 @@
 FROM php:8.2-fpm-alpine
 
-# Installer les dépendances nécessaires pour Laravel & MySQL
+# 1. Installer les dépendances Alpine et les outils de compilation
 RUN apk add --no-cache \
-    zip unzip curl libpng-dev libonig-dev libxml2-dev
+    git \
+    zip \
+    unzip \
+    curl \
+    libpng-dev \
+    oniguruma-dev \
+    libxml2-dev \
+    libzip-dev \
+    autoconf \
+    g++ \
+    make
 
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd 
-    
-# Installer Composer
+# 2. Compiler et activer l'extension redis via PECL
+RUN pecl install redis && docker-php-ext-enable redis
+
+# 3. Compiler les autres extensions PHP
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+
+# 4. Installer Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+ENV COMPOSER_HTTP_TIMEOUT=1000
 
 WORKDIR /var/www
 
-# Copier les fichiers du projet
+# 5. Copier le projet
 COPY . .
 
-# Installer les packages PHP
-#RUN composer install --no-dev --optimize-autoloader
-RUN composer install --optimize-autoloader
+# 6. Installer les dépendances PHP
+RUN composer install --no-dev --no-scripts --optimize-autoloader
 
-# Configurer les permissions des dossiers de stockage
+# 7. Régler les permissions
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
 EXPOSE 9000

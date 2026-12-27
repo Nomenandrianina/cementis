@@ -5,32 +5,31 @@ services:
   app:
     build:
       context: .
-      # Nom exact du fichier suivi par git (Linux respecte la casse : "Dockerfile" serait introuvable)
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: laravel_app
     restart: always
     volumes:
       - .:/var/www
     networks:
       - app-network
-    # Le worker de la file d'attente n'est PAS un service ici : sur le VPS il est lancé par
-    # Supervisor via /var/www/run-cementis-worker.sh (docker exec laravel_app php artisan queue:work).
-    # Ne pas ajouter de service "queue", sinon deux workers tourneraient en même temps.
 
   # Serveur Web Nginx
   webserver:
     image: nginx:alpine
     container_name: laravel_webserver
     restart: always
-    ports:
-      - "80:80"
+  #  ports:
+   #   - "443:443"
     volumes:
       - .:/var/www
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - /var/www/certbot:/var/www/certbot
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - app
     networks:
       - app-network
+      - proxy-net
 
   # Base de données MySQL
   mysql:
@@ -42,6 +41,8 @@ services:
       MYSQL_DATABASE: '${DB_DATABASE}'
       MYSQL_USER: '${DB_USERNAME}'
       MYSQL_PASSWORD: '${DB_PASSWORD}'
+    ports:
+      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
@@ -60,6 +61,8 @@ services:
 networks:
   app-network:
     driver: bridge
+  proxy-net:
+    external: true
 
 volumes:
   mysql_data:
