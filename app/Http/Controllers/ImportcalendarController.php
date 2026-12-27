@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Session;
 use App\Repositories\ImportcalendarRepository;
 use RealRashid\SweetAlert\Facades\Alert;
 use App\Models\ImportExcel;
+use App\Models\Importcalendar;
 use App\Http\Controllers\AppBaseController;
 use Response;
 
@@ -46,7 +47,19 @@ class ImportcalendarController extends AppBaseController
             Alert::success(__('messages.deleted', ['model' => __('models/importcalendars.singular')]));
             Session::forget('deleted');
         }
-        return $importcalendarDataTable->render('importcalendars.index');
+
+        // Les appels AJAX du tableau n'ont pas besoin des indicateurs de l'en-tête
+        if (request()->ajax()) {
+            return $importcalendarDataTable->render('importcalendars.index');
+        }
+
+        $stats = [
+            'total_imports' => Importcalendar::count(),
+            'total_trajets' => ImportExcel::count(),
+            'last_import'   => Importcalendar::latest('id')->first(),
+        ];
+
+        return $importcalendarDataTable->render('importcalendars.index', compact('stats'));
     }
 
     /**

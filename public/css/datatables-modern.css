@@ -1,0 +1,426 @@
+/* =====================================================================
+   Style moderne commun à TOUS les tableaux Yajra DataTables
+   ---------------------------------------------------------------------
+   Chargé par resources/views/layouts/datatables_css.blade.php.
+   public/js/datatables-modern.js ajoute automatiquement :
+     - .dt-modern       sur le conteneur DataTables (.dataTables_wrapper)
+     - .dt-modern-table sur le <table> (et retire table-bordered / table-striped)
+   Aucune classe DataTable PHP n'a donc besoin d'être modifiée.
+   ===================================================================== */
+
+/* ---------- En-tête de page standard (InfyOm : .content-header > .row.mb-2) ---------- */
+.content-header > .container-fluid > .row.mb-2 {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    padding: 1.1rem 0.75rem;
+    margin: 0 0 0.25rem 0 !important;
+    align-items: center;
+}
+
+.content-header > .container-fluid > .row.mb-2 h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.4px;
+}
+
+.content-header > .container-fluid > .row.mb-2 h1::before {
+    content: "\f0ce"; /* fa-table */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    color: #fff;
+    background: linear-gradient(135deg, #454e5f 0%, #1f2937 100%);
+    box-shadow: 0 6px 16px rgba(31, 41, 55, 0.25);
+}
+
+.content-header > .container-fluid > .row.mb-2 .btn {
+    border-radius: 10px !important;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    transition: all 0.2s ease;
+}
+
+.content-header > .container-fluid > .row.mb-2 .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+}
+
+/* Carte qui contient le tableau */
+.content > .card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+/* Pied de carte vide généré par InfyOm sous les tableaux */
+.content > .card .card-body > .card-footer.clearfix.float-right {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+/* ---------- Conteneur DataTables : barre d'outils / tableau / pagination ---------- */
+.dt-modern {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+}
+
+.dt-modern > * {
+    min-width: 0;
+}
+
+.dt-modern > .dt-buttons        { order: 1; }
+.dt-modern > .dataTables_length { order: 2; }
+.dt-modern > .dataTables_filter { order: 3; margin-left: auto; }
+.dt-modern > table,
+.dt-modern > .dt-modern-scroll,
+.dt-modern > .dataTables_scroll,
+.dt-modern > .row               { order: 4; flex: 0 0 100%; max-width: 100%; }
+.dt-modern > .dataTables_info   { order: 5; flex: 1 1 auto; }
+.dt-modern > .dataTables_paginate { order: 6; margin-left: auto; }
+
+.dt-modern > .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Déjà dans une carte "verre" (users, transporteurs, importations…) : pas de double fond */
+.alpha-table-card .dt-modern {
+    padding: 0;
+    background: transparent;
+}
+
+.dt-modern-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Recherche */
+.dt-modern .dataTables_filter label,
+.dt-modern .dataTables_length label {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.dt-modern .dataTables_filter input {
+    min-width: 260px;
+    margin-left: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 0.45rem 0.85rem 0.45rem 2.1rem !important;
+    height: auto !important;
+    font-size: 0.88rem;
+    background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") no-repeat 0.8rem center !important;
+    transition: all 0.2s ease;
+    box-shadow: none !important;
+}
+
+.dt-modern .dataTables_filter input:focus {
+    border-color: #454e5f !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 3px rgba(69, 78, 95, 0.12) !important;
+    outline: none;
+}
+
+.dt-modern .dataTables_length select {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background-color: #f8fafc !important;
+    font-weight: 600;
+    height: auto !important;
+    padding: 0.35rem 1.8rem 0.35rem 0.7rem !important;
+}
+
+/* Boutons d'export (Excel, CSV, Imprimer, …) */
+.dt-modern .dt-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dt-modern .dt-buttons .btn {
+    margin: 0 !important;
+    border-radius: 10px !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.42rem 0.9rem;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    box-shadow: none;
+    transition: all 0.2s ease;
+}
+
+.dt-modern .dt-buttons .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+/* Les icônes Font Awesome 4 de Yajra n'existent pas toujours en FA5 : on les remplace */
+.dt-modern .dt-buttons .btn > i {
+    display: none;
+}
+
+.dt-modern .dt-buttons .btn::before {
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-right: 6px;
+    content: "\f15b"; /* fa-file par défaut */
+}
+
+.dt-modern .dt-buttons .buttons-excel  { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.dt-modern .dt-buttons .buttons-csv    { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.dt-modern .dt-buttons .buttons-pdf    { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.dt-modern .dt-buttons .buttons-create { background: #454e5f; color: #fff;    border-color: #454e5f; }
+
+.dt-modern .dt-buttons .buttons-excel::before  { content: "\f1c3"; }
+.dt-modern .dt-buttons .buttons-csv::before    { content: "\f6dd"; }
+.dt-modern .dt-buttons .buttons-pdf::before    { content: "\f1c1"; }
+.dt-modern .dt-buttons .buttons-print::before  { content: "\f02f"; }
+.dt-modern .dt-buttons .buttons-reset::before  { content: "\f2ea"; }
+.dt-modern .dt-buttons .buttons-reload::before { content: "\f2f9"; }
+.dt-modern .dt-buttons .buttons-create::before { content: "\f067"; }
+.dt-modern .dt-buttons .buttons-export::before { content: "\f019"; }
+.dt-modern .dt-buttons .buttons-copy::before   { content: "\f0c5"; }
+.dt-modern .dt-buttons .buttons-colvis::before { content: "\f0db"; }
+
+/* Infos + pagination */
+.dt-modern .dataTables_info {
+    padding: 0 !important;
+    font-size: 0.82rem;
+    color: #64748b;
+    white-space: normal !important;
+}
+
+.dt-modern .dataTables_paginate .pagination {
+    margin: 0 !important;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.dt-modern .dataTables_paginate .page-item .page-link {
+    border: none;
+    border-radius: 8px !important;
+    min-width: 34px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    box-shadow: none;
+}
+
+.dt-modern .dataTables_paginate .page-item .page-link:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.dt-modern .dataTables_paginate .page-item.active .page-link {
+    background: #454e5f;
+    color: #fff;
+}
+
+.dt-modern .dataTables_paginate .page-item.disabled .page-link {
+    background: transparent;
+    color: #cbd5e1;
+}
+
+/* "Traitement en cours…" */
+.dt-modern .dataTables_processing {
+    z-index: 10;
+    border: none !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15) !important;
+    color: #1d4ed8;
+    font-weight: 600;
+    padding: 0.9rem 1rem !important;
+}
+
+/* ---------- Le tableau ---------- */
+table.dt-modern-table {
+    width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-collapse: separate !important;
+    border-spacing: 0 6px !important;
+    background: transparent !important;
+}
+
+table.dt-modern-table thead th {
+    background: rgb(54 62 75) !important;
+    color: #fff !important;
+    border: none !important;
+    padding: 12px 14px !important;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    vertical-align: middle !important;
+    text-align: center;
+}
+
+table.dt-modern-table thead th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+table.dt-modern-table thead th:last-child  { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+/* Flèches de tri lisibles sur fond sombre */
+table.dt-modern-table thead .sorting::before,
+table.dt-modern-table thead .sorting::after,
+table.dt-modern-table thead .sorting_asc::before,
+table.dt-modern-table thead .sorting_asc::after,
+table.dt-modern-table thead .sorting_desc::before,
+table.dt-modern-table thead .sorting_desc::after {
+    color: #fff;
+}
+
+table.dt-modern-table tbody tr {
+    background: #f8fafc !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+table.dt-modern-table tbody tr:hover {
+    background: #eff6ff !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+table.dt-modern-table tbody td {
+    border: none !important;
+    padding: 11px 14px !important;
+    vertical-align: middle !important;
+    text-align: center;
+    font-size: 13.5px;
+    color: #334155;
+    background: transparent !important;
+}
+
+table.dt-modern-table tbody td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+table.dt-modern-table tbody td:last-child  { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+/* Cellule vide → tiret discret */
+table.dt-modern-table tbody td.dt-empty::after {
+    content: "—";
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+/* Aucun résultat */
+table.dt-modern-table tbody td.dataTables_empty {
+    background: #fff !important;
+    padding: 2.5rem 1rem !important;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+table.dt-modern-table tbody td.dataTables_empty::before {
+    content: "\f1c0"; /* fa-database */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    display: block;
+    font-size: 1.8rem;
+    color: #cbd5e1;
+    margin-bottom: 0.5rem;
+}
+
+/* Badges Bootstrap dans les cellules */
+table.dt-modern-table .badge {
+    border-radius: 999px;
+    padding: 0.38em 0.75em;
+    font-weight: 600;
+    font-size: 0.78rem;
+}
+
+/* ---------- Boutons d'action (voir / modifier / supprimer) ---------- */
+table.dt-modern-table td form {
+    margin: 0;
+    display: inline;
+}
+
+table.dt-modern-table td .btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+table.dt-modern-table td .btn-group > .btn,
+table.dt-modern-table td .btn-xs {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    box-shadow: none;
+    transition: all 0.2s ease;
+}
+
+table.dt-modern-table td .btn-group > .btn:hover,
+table.dt-modern-table td .btn-xs:hover {
+    transform: translateY(-2px);
+}
+
+table.dt-modern-table td .btn-success                                 { background: #ecfdf5; color: #059669; }
+table.dt-modern-table td .btn-primary                                 { background: #eff6ff; color: #2563eb; }
+table.dt-modern-table td .btn-default,
+table.dt-modern-table td .btn-secondary,
+table.dt-modern-table td .btn-light                                   { background: #f1f5f9; color: #475569; }
+table.dt-modern-table td .btn-info                                    { background: #ecfeff; color: #0891b2; }
+table.dt-modern-table td .btn-warning                                 { background: #fffbeb; color: #b45309; }
+table.dt-modern-table td .btn-danger                                  { background: #fef2f2; color: #dc2626; }
+
+table.dt-modern-table td .btn-success:hover   { background: #059669; color: #fff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.3); }
+table.dt-modern-table td .btn-primary:hover   { background: #2563eb; color: #fff; box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3); }
+table.dt-modern-table td .btn-default:hover,
+table.dt-modern-table td .btn-secondary:hover,
+table.dt-modern-table td .btn-light:hover     { background: #475569; color: #fff; box-shadow: 0 6px 14px rgba(71, 85, 105, 0.3); }
+table.dt-modern-table td .btn-info:hover      { background: #0891b2; color: #fff; box-shadow: 0 6px 14px rgba(8, 145, 178, 0.3); }
+table.dt-modern-table td .btn-warning:hover   { background: #d97706; color: #fff; box-shadow: 0 6px 14px rgba(217, 119, 6, 0.3); }
+table.dt-modern-table td .btn-danger:hover    { background: #dc2626; color: #fff; box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .dt-modern {
+        padding: 0.9rem;
+    }
+
+    .dt-modern > .dataTables_filter,
+    .dt-modern > .dataTables_paginate {
+        margin-left: 0;
+        flex: 0 0 100%;
+    }
+
+    .dt-modern .dataTables_filter input {
+        min-width: 0;
+        width: 100% !important;
+    }
+
+    .content-header > .container-fluid > .row.mb-2 .float-right {
+        float: none !important;
+        margin-top: 0.75rem;
+    }
+}

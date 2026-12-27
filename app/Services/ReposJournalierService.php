@@ -98,7 +98,8 @@ class ReposJournalierService
                 $infraction_start_date = new \DateTime($movement['moov_start_date']);
                 $infraction_end_date = new \DateTime($movement['moov_end_date']);
     
-                $condition = (8 * 3600);
+                // $condition = (8 * 3600); // 8 heures (jour) en secondes
+                $condition = (6 * 3600); // 6 heures (jour) en secondes
                 $tolérance = 10 * 60;     
                 $seuil_minimum = $condition - $tolérance;
     

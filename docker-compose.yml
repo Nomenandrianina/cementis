@@ -5,13 +5,17 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      # Nom exact du fichier suivi par git (Linux respecte la casse : "Dockerfile" serait introuvable)
+      dockerfile: DockerFile
     container_name: laravel_app
     restart: always
     volumes:
       - .:/var/www
     networks:
       - app-network
+    # Le worker de la file d'attente n'est PAS un service ici : sur le VPS il est lancé par
+    # Supervisor via /var/www/run-cementis-worker.sh (docker exec laravel_app php artisan queue:work).
+    # Ne pas ajouter de service "queue", sinon deux workers tourneraient en même temps.
 
   # Serveur Web Nginx
   webserver:

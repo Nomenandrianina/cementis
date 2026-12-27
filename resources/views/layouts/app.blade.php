@@ -156,7 +156,7 @@
             <div class="float-right d-none d-sm-inline-block alpha-powered-wrapper">
                 <b>Powered by</b> 
                 <a href="https://www.m-tec.mg/" class="alpha-footer-logo-link">
-                    <img src="{{ asset('images/mtec.png') }}" alt="M-Tec Logo" class="alpha-footer-logo">
+                    <img src="{{ asset('images/mtec-telematics.png') }}" alt="M-TEC Telematics" class="alpha-footer-logo">
                 </a>
             </div>
             <strong>Droits d'auteur &copy; 2023 - {{ date('Y') }} 
@@ -200,42 +200,25 @@
 
 
 
+    {{-- Notifications de fin des étapes du workflow de scoring (sondage + Pusher si actif) --}}
+    <script>
+        window.ProcessWatcherConfig = {
+            statusUrl: "{{ route('process.status') }}",
+            processUrl: "{{ route('process.index') }}"
+        };
+    </script>
+    <script src="{{ asset('js/process-watcher.js') }}"></script>
+
     <script type="text/javascript">
-        console.log(window.Echo);
-        window.Echo.channel('job-completed')
-        .listen('.job.completed', (event) => {
-            console.log('Événement reçu :', event);
-            if (event.status === 'completed') {
-                Swal.fire({
-                    icon: 'success',
-                    title: event.process.name,
-                    text: `L'exécution de l'étape ${event.process.name} est terminée avec succès !`,
-                    confirmButtonText: 'Ok'
-                }).then(() => {
-                    window.location.reload(); // Recharge aussi en cas d'erreur
-                });
-            }
-            if (event.status === 'error') {
-                Swal.fire({
-                    icon: 'error',
-                    title: event.process.name,
-                    text: `Erreur lors de l'exécution de l'étape ${event.process.name}.`,
-                    confirmButtonText: 'Ok'
-                    // timer: 3000,
-                    // showConfirmButton: false
-                }).then(() => {
-                    window.location.reload(); // Recharge aussi en cas d'erreur
-                });
-            }
-        });
+        if (window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
+            window.Echo.connector.pusher.connection.bind('connected', () => {
+                console.log('Pusher connecté');
+            });
 
-        window.Echo.connector.pusher.connection.bind('connected', () => {
-        console.log('Pusher connecté');
-        });
-
-        window.Echo.connector.pusher.connection.bind('error', (error) => {
-            console.log('Erreur Pusher:', error);
-        });
+            window.Echo.connector.pusher.connection.bind('error', (error) => {
+                console.log('Erreur Pusher:', error);
+            });
+        }
         $(document).ready(function() {
             // Masquer le loader et l'overlay lorsque la page est chargée
             $('#overlay').hide();
@@ -846,10 +829,14 @@
 
 /* 3. Redimensionner le logo proprement */
 .alpha-footer-logo {
-    height: 28px !important; /* Réduit à 28px pour ne pas déborder d'un footer standard */
+    height: 34px !important; /* Logo sur 2 lignes (M-TEC / TELEMATICS) : 34px pour que "TELEMATICS" reste lisible */
     width: auto;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     display: block;
+    transition: opacity 0.2s ease;
+}
+
+.alpha-footer-logo-link:hover .alpha-footer-logo {
+    opacity: 0.8;
 }
 
 /* 4. Ajustement du footer lui-même */

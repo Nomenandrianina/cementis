@@ -369,7 +369,23 @@ class ImportExcelController extends AppBaseController
      */
     public function detail_liste_importation($id, ImportExcelDataTable $importExcelDataTable)
     {
-        return $importExcelDataTable->with('id', $id)->render('import_excels.index');
+        $importExcelDataTable->with('id', $id);
+
+        // Les appels AJAX du tableau n'ont pas besoin des indicateurs de l'en-tête
+        if (request()->ajax()) {
+            return $importExcelDataTable->render('import_excels.index');
+        }
+
+        $planning = Importcalendar::find($id);
+        $trajets  = ImportExcel::where('import_calendar_id', $id);
+
+        $stats = [
+            'trajets'    => (clone $trajets)->count(),
+            'camions'    => (clone $trajets)->distinct()->count('camion'),
+            'chauffeurs' => (clone $trajets)->whereNotNull('badge_chauffeur')->distinct()->count('badge_chauffeur'),
+        ];
+
+        return $importExcelDataTable->render('import_excels.index', compact('planning', 'stats'));
     }
     
 

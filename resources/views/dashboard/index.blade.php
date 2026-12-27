@@ -29,6 +29,9 @@
                     </div>
 
                     <div class="col-sm-4 text-right">
+                        <button class="btn btn-light px-3 mr-2" type="button" id="layoutReset" style="border-radius: 10px; font-weight: 600; display: none;" title="Revenir à la disposition d'origine des cartes">
+                            <i class="fas fa-undo text-secondary mr-2"></i> Réinitialiser
+                        </button>
                         <button class="btn btn-light px-3" type="button" id="filterToggle" style="border-radius: 10px; font-weight: 600;">
                             <i class="fas fa-filter text-primary mr-2"></i> Filtres
                         </button>
@@ -85,11 +88,11 @@
 <!-- Main content -->
 <section class="content">
     <div class="container-fluid">
-        <!-- KPI Cards Grid -->
-        <div class="row g-4 mb-4">
-            
+        <!-- KPI Cards Grid (cartes déplaçables par glisser-déposer) -->
+        <div class="row dashboard-grid" id="kpi-grid" data-grid-id="kpi">
+
             <!-- Transporteurs Card -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="transporteurs">
                 <a href="{{ route('transporteurs.index') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-transporteur">
                         <div class="kpi-content">
@@ -106,7 +109,7 @@
             </div>
 
             <!-- Véhicules Card -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="vehicules">
                 <a id="vehicule-link" href="{{ route('vehicules.index', ['selectedTransporteur' => $selectedTransporteur]) }}" class="text-decoration-none">
                     <div class="kpi-card kpi-vehicule">
                         <div class="kpi-content">
@@ -128,7 +131,7 @@
             </div>
 
             <!-- Chauffeurs Card -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="chauffeurs">
                 <a id="driver-link" href="{{ route('chauffeurs.index', ['selectedTransporteur' => $selectedTransporteur]) }}" class="text-decoration-none">
                     <div class="kpi-card kpi-chauffeur">
                         <div class="kpi-content">
@@ -150,7 +153,7 @@
             </div>
 
             <!-- Véhicules dans calendrier Card -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="truck-calendar">
                 <a id="truck-calendar-link" href="{{ route('detail.truck-calendar') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-calendar">
                         <div class="kpi-content">
@@ -171,13 +174,8 @@
                 </a>
             </div>
 
-        </div>
-
-        <!-- Second Row - Performance Metrics -->
-        <div class="row g-4 mb-4">
-
             <!-- Chauffeurs avec score -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="driver-has-score">
                 <a id="driver-has-scoring-link" href="{{ route('driver.score') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-success">
                         <div class="kpi-content">
@@ -199,7 +197,7 @@
             </div>
 
             <!-- Chauffeurs sans score -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="driver-not-has-score">
                 <a id="driver-have-not-scoring-link" href="{{ route('detail.driver-have-not-scoring') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-warning">
                         <div class="kpi-content">
@@ -221,7 +219,7 @@
             </div>
 
             <!-- Badge dans calendrier -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="badge-calendar">
                 <a id="badge-calendar-link" href="{{ route('detail.badge-calendar') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-info">
                         <div class="kpi-content">
@@ -243,7 +241,7 @@
             </div>
 
             <!-- Taux utilisation RFID -->
-            <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6 dashboard-item" data-widget-id="rfid">
                 <a id="driver-match-rfid-link" href="{{ route('detail.driver-match-rfid') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-primary">
                         <div class="kpi-content">
@@ -266,13 +264,8 @@
                 </a>
             </div>
 
-        </div>
-
-        <!-- Third Row - Alert Metrics -->
-        <div class="row g-4">
-
             <!-- Score 0 -->
-            <div class="col-xl-6 col-md-6">
+            <div class="col-xl-6 col-md-6 dashboard-item" data-widget-id="score-zero">
                 <a id="score-zero-link" href="{{ route('driver.detail.score.zero') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-danger">
                         <div class="kpi-content">
@@ -294,7 +287,7 @@
             </div>
 
             <!-- Score 0 + de 3 trajets -->
-            <div class="col-xl-6 col-md-6">
+            <div class="col-xl-6 col-md-6 dashboard-item" data-widget-id="score-zero-3-plannings">
                 <a id="score-zero-more-than-3-planning-link" href="{{ route('driver.detail.score.zero.more.than.3.plannings') }}" class="text-decoration-none">
                     <div class="kpi-card kpi-danger-dark">
                         <div class="kpi-content">
@@ -360,10 +353,10 @@
                             
                             <!-- Tab 1: Classement des Scores -->
                             <div class="tab-pane fade show active" id="scores" role="tabpanel" aria-labelledby="scores-tab">
-                                <div class="row g-4">
-                                    
+                                <div class="row dashboard-grid" id="ranking-grid" data-grid-id="ranking">
+
                                     <!-- Meilleur Scoring -->
-                                    <div class="col-lg-6">
+                                    <div class="col-lg-6 dashboard-item" data-widget-id="best-scoring">
                                         <div class="ranking-card best-ranking">
                                             <div class="ranking-header">
                                                 <div class="ranking-icon best">
@@ -387,7 +380,7 @@
                                     </div>
 
                                     <!-- Moins Bon Scoring -->
-                                    <div class="col-lg-6">
+                                    <div class="col-lg-6 dashboard-item" data-widget-id="bad-scoring">
                                         <div class="ranking-card worst-ranking">
                                             <div class="ranking-header">
                                                 <div class="ranking-icon worst">
@@ -464,6 +457,8 @@
 <!-- ChartJS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+<!-- SortableJS : glisser-déposer des cartes du tableau de bord -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> --}}
 @endpush
@@ -1220,8 +1215,176 @@ var ctx = document.getElementById('chauffeurChart').getContext('2d');
         filterContent.style.display = filterContent.style.display === "none" ? "flex" : "none";
     });
 
-     
+
 </script>
+
+<script>
+    /**
+     * Tableau de bord modulaire : les cartes de chaque grille (.dashboard-grid) peuvent être
+     * déplacées directement par glisser-déposer (souris ou doigt), sans mode spécial.
+     * Un simple clic ouvre toujours le lien de la carte.
+     * L'ordre est enregistré dans le navigateur (localStorage), par utilisateur.
+     */
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Sortable === 'undefined') {
+            console.warn('SortableJS non chargé : le glisser-déposer du tableau de bord est désactivé.');
+            return;
+        }
+
+        const STORAGE_KEY = 'cementis.dashboard.layout.user.{{ Auth::id() }}';
+        const grids       = document.querySelectorAll('.dashboard-grid');
+        const resetButton = document.getElementById('layoutReset');
+
+        let justDragged = false;  // vrai juste après un déplacement, pour ne pas ouvrir le lien
+        const defaultOrders = {}; // ordre d'origine de chaque grille, pour "Réinitialiser"
+
+        // Liste des identifiants des cartes d'une grille, dans l'ordre affiché
+        function getOrder(grid) {
+            return Array.from(grid.querySelectorAll(':scope > .dashboard-item'))
+                .map(item => item.dataset.widgetId);
+        }
+
+        // Réordonne les cartes d'une grille selon une liste d'identifiants.
+        // Les cartes absentes de la liste (ex : nouvelle carte ajoutée plus tard) restent à la fin.
+        function applyOrder(grid, order) {
+            const items = {};
+            grid.querySelectorAll(':scope > .dashboard-item').forEach(item => {
+                items[item.dataset.widgetId] = item;
+            });
+
+            order.forEach(id => {
+                if (items[id]) {
+                    grid.appendChild(items[id]);
+                    delete items[id];
+                }
+            });
+            Object.values(items).forEach(item => grid.appendChild(item));
+        }
+
+        function loadLayout() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // Le bouton "Réinitialiser" n'apparaît que si une disposition personnalisée existe
+        function refreshResetButton() {
+            resetButton.style.display = localStorage.getItem(STORAGE_KEY) ? 'inline-block' : 'none';
+        }
+
+        function saveLayout() {
+            const layout = {};
+            grids.forEach(grid => { layout[grid.dataset.gridId] = getOrder(grid); });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+            refreshResetButton();
+        }
+
+        // 1. Mémoriser l'ordre d'origine puis appliquer la disposition enregistrée
+        const savedLayout = loadLayout();
+        grids.forEach(grid => {
+            defaultOrders[grid.dataset.gridId] = getOrder(grid);
+            if (Array.isArray(savedLayout[grid.dataset.gridId])) {
+                applyOrder(grid, savedLayout[grid.dataset.gridId]);
+            }
+        });
+        refreshResetButton();
+
+        // 2. Glisser-déposer toujours actif sur chaque grille
+        grids.forEach(grid => {
+            Sortable.create(grid, {
+                draggable: '.dashboard-item',
+                animation: 200,
+                forceFallback: true,      // évite le "drag" natif des liens <a>
+                fallbackOnBody: true,
+                fallbackTolerance: 5,     // il faut bouger de 5 px pour lancer un déplacement : un clic reste un clic
+                delay: 150,               // sur écran tactile : appui de 150 ms avant de déplacer,
+                delayOnTouchOnly: true,   // pour pouvoir encore faire défiler la page avec le doigt
+                touchStartThreshold: 5,
+                ghostClass: 'dashboard-item-ghost',
+                chosenClass: 'dashboard-item-chosen',
+                dragClass: 'dashboard-item-drag',
+                filter: '.ranking-body, .ranking-actions', // défilement des classements et boutons restent utilisables
+                preventOnFilter: false,
+                onStart: function () {
+                    justDragged = true;
+                    document.body.classList.add('dashboard-dragging');
+                },
+                onEnd: function () {
+                    document.body.classList.remove('dashboard-dragging');
+                    saveLayout();
+                    // Le clic qui suit le dépôt ne doit pas ouvrir le lien de la carte
+                    setTimeout(() => { justDragged = false; }, 50);
+                }
+            });
+        });
+
+        // 3. Après un déplacement, on bloque le clic qui ouvrirait le lien de la carte
+        grids.forEach(grid => {
+            grid.addEventListener('click', function (e) {
+                if (justDragged && e.target.closest('a')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+        });
+
+        // 4. Bouton "Réinitialiser" : retour à l'ordre d'origine
+        resetButton.addEventListener('click', () => {
+            grids.forEach(grid => applyOrder(grid, defaultOrders[grid.dataset.gridId]));
+            localStorage.removeItem(STORAGE_KEY);
+            refreshResetButton();
+        });
+    });
+</script>
+
+<style>
+    /* ---------- Tableau de bord modulaire (glisser-déposer) ---------- */
+    .dashboard-grid > .dashboard-item {
+        margin-bottom: 1.5rem;
+    }
+
+    /* L'en-tête des classements sert de poignée de déplacement */
+    .dashboard-grid .ranking-header {
+        cursor: grab;
+    }
+
+    /* Pendant un déplacement : curseur "main fermée", pas de sélection de texte ni d'effet de survol */
+    .dashboard-dragging,
+    .dashboard-dragging * {
+        cursor: grabbing !important;
+        user-select: none;
+    }
+
+    .dashboard-dragging .kpi-card:hover,
+    .dashboard-dragging .ranking-card:hover {
+        transform: none;
+    }
+
+    /* Emplacement où la carte sera déposée */
+    .dashboard-item-ghost {
+        opacity: 0.35;
+    }
+
+    .dashboard-item-ghost .kpi-card,
+    .dashboard-item-ghost .ranking-card {
+        background: #dbeafe;
+        border: 2px dashed #3b82f6;
+    }
+
+    /* Carte en cours de déplacement */
+    .dashboard-item-chosen,
+    .dashboard-item-drag {
+        cursor: grabbing !important;
+    }
+
+    .dashboard-item-drag .kpi-card,
+    .dashboard-item-drag .ranking-card {
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        transform: rotate(2deg);
+    }
+</style>
 
 
 @endpush

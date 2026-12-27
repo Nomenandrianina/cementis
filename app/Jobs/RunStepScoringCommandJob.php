@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use App\Events\JobCompleted;
 use App\Models\Process;
 use App\Models\RunJob;
+use App\Models\User;
+use App\Notifications\ProcessFinishedNotification;
 use Illuminate\Support\Facades\Artisan;
 
 class RunStepScoringCommandJob implements ShouldQueue
@@ -21,6 +23,9 @@ class RunStepScoringCommandJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $stepId;
+
+    /** Utilisateur qui a lancé l'étape (reçoit la notification de fin). */
+    protected $userId;
 
     public $timeout = 14400;
 
@@ -47,9 +52,34 @@ class RunStepScoringCommandJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct($stepId)
+    public function __construct($stepId, $userId = null)
     {
         $this->stepId = (int)$stepId;
+        $this->userId = $userId ? (int)$userId : null;
+    }
+
+    /**
+     * Prévient le front que l'étape est terminée :
+     *  - événement temps réel JobCompleted (si BROADCAST_DRIVER=pusher) ;
+     *  - notification "cloche" en base pour l'utilisateur qui a lancé l'étape.
+     * Le front interroge aussi route('process.status'), donc l'information arrive même sans Pusher.
+     */
+    protected function notifyFinished(string $status)
+    {
+        $process = Process::find($this->stepId);
+        if (!$process) {
+            return;
+        }
+
+        try {
+            broadcast(new JobCompleted($process, $status));
+        } catch (\Throwable $e) {
+            Log::warning("Diffusion JobCompleted impossible (étape {$this->stepId}) : " . $e->getMessage());
+        }
+
+        if ($this->userId && ($user = User::find($this->userId))) {
+            $user->notify(new ProcessFinishedNotification($process, $status));
+        }
     }
 
 
@@ -61,6 +91,8 @@ class RunStepScoringCommandJob implements ShouldQueue
 
         // Empêcher les jobs simultanés
         if ($runJob->is_running) {
+            // Normalement évité : les routes process.run / process.restart refusent de lancer
+            // une étape quand un job tourne déjà.
             Log::warning("Job déjà en cours, annulation étape {$this->stepId}.");
             return;
         }
@@ -101,23 +133,21 @@ class RunStepScoringCommandJob implements ShouldQueue
             $progression->update(['status' => 'completed']);
         } catch (\Exception $e) {
 
-            // Marquer erreur
+            // Marquer erreur (la notification est envoyée une seule fois, dans le finally)
             $progression->update(['status' => 'error']);
             $progression->appendLog("Erreur durant l'étape {$this->stepId}: " . $e->getMessage());
 
-            $process = Process::findOrFail($this->stepId);
-            broadcast(new JobCompleted($process, 'error'));
-
             Log::error("Erreur étape {$this->stepId}: " . $e->getMessage());
 
-            throw $e; 
+            throw $e;
 
         } finally {
             // Libérer le verrou
             $runJob->update(['is_running' => false]);
-            $process = Process::findOrFail($this->stepId);
-            broadcast(new JobCompleted($process, $progression->status));
             Log::info("Job libéré : run_jobs.is_running = false.");
+
+            // Informer le front : étape terminée (completed) ou en erreur (error)
+            $this->notifyFinished(optional($progression->fresh())->status ?? 'error');
         }
     }
 

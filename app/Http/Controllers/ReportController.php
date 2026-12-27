@@ -315,7 +315,7 @@ class ReportController extends Controller
         $sheet->getRowDimension(3)->setRowHeight(16);
 
         // ── Ligne 4 : En-têtes colonnes ───────────────────────────────────────────
-        $fixedHeaders = ['Immatriculation', 'Véhicule', 'Nb rot. total', 'Durée rotation'];
+        $fixedHeaders = ['Immatriculation', 'Transporteur', 'Nb rot. total', 'Durée rotation'];
         foreach ($fixedHeaders as $i => $h) {
             $col = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($i + 1);
             $sheet->setCellValue("{$col}4", $h);
@@ -441,7 +441,7 @@ class ReportController extends Controller
             $rowBg   = $ri % 2 === 0 ? 'FFFFFF' : 'FBF7F3';
 
             $sheet->setCellValue("A{$row}", $vehicle->plate_number ?? '—');
-            $sheet->setCellValue("B{$row}", $vehicle->name ?? '—');
+            $sheet->setCellValue("B{$row}", $vehicle->transporteur ?? '—');
             $sheet->setCellValue("C{$row}", $rot['status'] === 'completed' ? 1 : 0);
             $sheet->setCellValue("D{$row}", $rot['duration_label'] ?? '—');
 

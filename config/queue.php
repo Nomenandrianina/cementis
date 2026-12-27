@@ -38,7 +38,9 @@ return [
             'driver' => 'database',
             'table' => 'jobs',
             'queue' => 'default',
-            'retry_after' => 90,
+            // Doit être PLUS LONG que la plus longue tâche (RunStepScoringCommandJob::$timeout = 14400 s),
+            // sinon Laravel croit le job perdu au bout de 90 s et peut le relancer pendant qu'il tourne.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 14460),
         ],
 
         'beanstalkd' => [

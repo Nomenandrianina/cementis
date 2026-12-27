@@ -537,6 +537,7 @@
                 <thead>
                     <tr>
                         <th>Camion</th>
+                        <th>Transporteur</th>
                         <th>Circuit</th>
                         <th>Mois compté</th>
                         <th>Début</th>
@@ -557,10 +558,18 @@
                         @endphp
                         <tr>
                             <td>
-                                <div class="rot-vehicle-name">{{ $rotation->rvehicule->name }}</div>
+                                <div class="rot-vehicle-name">{{ $rotation->rvehicule->matricule }}</div>
+                                {{-- @if($rotation->rvehicule->plate_number)
+                                    <div class="rot-vehicle-plate">{{ $rotation->rvehicule->plate_number }}</div>
+                                @endif --}}
+                            </td>
+
+                            <td>
+                                <div class="rot-vehicle-name">{{ $rotation->rvehicule->transporteur }}</div>
+                                {{-- <div class="rot-vehicle-name">{{ $rotation->rvehicule->name }}</div>
                                 @if($rotation->rvehicule->plate_number)
                                     <div class="rot-vehicle-plate">{{ $rotation->rvehicule->plate_number }}</div>
-                                @endif
+                                @endif --}}
                             </td>
 
                             <td>

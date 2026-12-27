@@ -9,6 +9,7 @@ use App\Http\Controllers\WebhookController;
 use App\Jobs\RunStepScoringCommandJob;
 use App\Models\Progression;
 use App\Models\Process;
+use App\Models\RunJob;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,6 +50,14 @@ Route::post('/process/{step}/run', function ($step) {
     // Vérifier si l'étape existe
     $process = Process::findOrFail($step);
 
+    // Une seule étape à la fois : sinon le job serait ignoré et l'étape resterait "en cours"
+    if (RunJob::where('is_running', true)->exists()) {
+        return response()->json([
+            'message' => "Une autre étape est déjà en cours d'exécution. Attendez sa fin avant de lancer « {$process->name} ».",
+            'process_name' => $process->name
+        ], 409);
+    }
+
     // Vérifier ou initialiser la progression
     $progression = Progression::firstOrCreate(
         [
@@ -62,8 +71,8 @@ Route::post('/process/{step}/run', function ($step) {
 
 
     
-    // Lancer le job en arrière-plan
-    RunStepScoringCommandJob::dispatch($step);
+    // Lancer le job en arrière-plan (l'utilisateur sera notifié à la fin)
+    RunStepScoringCommandJob::dispatch($step, Auth::id());
 
     // Retourner une réponse immédiate
     return response()->json([
@@ -91,6 +100,13 @@ Route::post('/process/{step}/retry', function ($step) {
         ], 404);
     }
 
+    if (RunJob::where('is_running', true)->exists()) {
+        return response()->json([
+            'message' => "Une autre étape est déjà en cours d'exécution. Attendez sa fin avant de reprendre « {$process->name} ».",
+            'process_name' => $process->name
+        ], 409);
+    }
+
     // ---- RESET COMPLET de la progression en erreur ----
     $progression->update([
         'status' => 'in_progress',
@@ -102,13 +118,53 @@ Route::post('/process/{step}/retry', function ($step) {
     ]);
 
     // ---- Relancer le job ----
-    RunStepScoringCommandJob::dispatch($step);
+    RunStepScoringCommandJob::dispatch($step, Auth::id());
 
     return response()->json([
         'message' => "Reprendre complet lancé pour l'étape {$process->name}.",
         'process_name' => $process->name
     ], 200);
 })->name('process.restart');
+
+/**
+ * État des étapes du workflow de scoring pour le mois en cours.
+ * Interrogé régulièrement par public/js/process-watcher.js pour savoir quand une étape
+ * lancée en arrière-plan est terminée (fonctionne même sans Pusher).
+ * ?steps=1,2 pour limiter aux étapes surveillées.
+ */
+Route::get('/process/status', function (Illuminate\Http\Request $request) {
+    $currentMonth = now()->format('Y-m');
+
+    $stepIds = collect(explode(',', (string) $request->query('steps')))
+        ->map(fn ($id) => (int) $id)
+        ->filter()
+        ->values();
+
+    $processes = Process::query()
+        ->when($stepIds->isNotEmpty(), fn ($q) => $q->whereIn('id', $stepIds))
+        ->orderBy('order')
+        ->get(['id', 'name', 'order']);
+
+    $progressions = Progression::where('month', $currentMonth)
+        ->whereIn('step_id', $processes->pluck('id'))
+        ->get()
+        ->keyBy('step_id');
+
+    return response()->json([
+        'running' => RunJob::where('is_running', true)->exists(),
+        'steps'   => $processes->map(function ($process) use ($progressions) {
+            $progression = $progressions->get($process->id);
+
+            return [
+                'id'         => $process->id,
+                'name'       => $process->name,
+                'order'      => $process->order,
+                'status'     => $progression->status ?? 'pending',
+                'updated_at' => optional(optional($progression)->updated_at)->toIso8601String(),
+            ];
+        })->values(),
+    ]);
+})->middleware('auth')->name('process.status');
 
 
 

@@ -251,65 +251,65 @@ class RotationCalculatorService
             if ($matchedLeg !== null) {
 
                 // ── Vérification 24h pour le dernier slot ────────────────────────
-                if ($currentSlotIdx === $totalSlots - 1 && $currentRotation !== null) {
-                    $parentEnteredAt = null;
+                // if ($currentSlotIdx === $totalSlots - 1 && $currentRotation !== null) {
+                //     $parentEnteredAt = null;
 
-                    foreach ($legEvents as $pastEvent) {
-                        foreach ($expectedSlot['legs'] as $slotLeg) {
-                            if ($slotLeg->reference_type !== 'zone') continue;
-                            $zone = \App\Models\Zone::find($slotLeg->reference_id);
-                            if (!$zone || empty($zone->parent_id)) continue;
+                //     foreach ($legEvents as $pastEvent) {
+                //         foreach ($expectedSlot['legs'] as $slotLeg) {
+                //             if ($slotLeg->reference_type !== 'zone') continue;
+                //             $zone = \App\Models\Zone::find($slotLeg->reference_id);
+                //             if (!$zone || empty($zone->parent_id)) continue;
 
-                            if (
-                                $pastEvent['normalized_type'] === GpsEventMapper::TYPE_ENTER_ZONE &&
-                                !empty($pastEvent['zone_id']) &&
-                                (int) $pastEvent['zone_id'] === (int) $zone->parent_id
-                            ) {
-                                $parentEnteredAt = Carbon::parse($pastEvent['dt']);
-                                break 2;
-                            }
-                        }
-                    }
+                //             if (
+                //                 $pastEvent['normalized_type'] === GpsEventMapper::TYPE_ENTER_ZONE &&
+                //                 !empty($pastEvent['zone_id']) &&
+                //                 (int) $pastEvent['zone_id'] === (int) $zone->parent_id
+                //             ) {
+                //                 $parentEnteredAt = Carbon::parse($pastEvent['dt']);
+                //                 break 2;
+                //             }
+                //         }
+                //     }
 
-                    if ($parentEnteredAt !== null) {
-                        $eventTime   = Carbon::parse($event['dt']);
-                        $diffSeconds = $parentEnteredAt->diffInSeconds($eventTime, false);
+                //     if ($parentEnteredAt !== null) {
+                //         $eventTime   = Carbon::parse($event['dt']);
+                //         $diffSeconds = $parentEnteredAt->diffInSeconds($eventTime, false);
 
-                        if ($diffSeconds > $delaySeconds) {
-                            $completedAt = $parentEnteredAt;
-                            $duration    = (int) Carbon::parse($currentRotation->started_at)
-                                                    ->diffInSeconds($completedAt);
+                //         if ($diffSeconds > $delaySeconds) {
+                //             $completedAt = $parentEnteredAt;
+                //             $duration    = (int) Carbon::parse($currentRotation->started_at)
+                //                                     ->diffInSeconds($completedAt);
 
-                            $currentRotation->update([
-                                'completed_at'        => $completedAt,
-                                'duration_seconds'    => $duration,
-                                'status'              => 'acceptable',
-                                'is_valid'            => true,
-                                'invalidation_reason' => sprintf(
-                                    'Fin acceptée via zone parent — sous-zone atteinte après 24h (%s)',
-                                    $event['dt'] ?? '?'
-                                ),
-                            ]);
+                //             $currentRotation->update([
+                //                 'completed_at'        => $completedAt,
+                //                 'duration_seconds'    => $duration,
+                //                 'status'              => 'acceptable',
+                //                 'is_valid'            => true,
+                //                 'invalidation_reason' => sprintf(
+                //                     'Fin acceptée via zone parent — sous-zone atteinte après 24h (%s)',
+                //                     $event['dt'] ?? '?'
+                //                 ),
+                //             ]);
 
-                            Log::info('Rotation acceptable — sous-zone après 24h, fin via zone parent.', [
-                                'rotation_id'    => $currentRotation->id,
-                                'parent_entered' => $parentEnteredAt->toDateTimeString(),
-                                'subzone_at'     => $event['dt'],
-                                'diff_seconds'   => $diffSeconds,
-                            ]);
+                //             Log::info('Rotation acceptable — sous-zone après 24h, fin via zone parent.', [
+                //                 'rotation_id'    => $currentRotation->id,
+                //                 'parent_entered' => $parentEnteredAt->toDateTimeString(),
+                //                 'subzone_at'     => $event['dt'],
+                //                 'diff_seconds'   => $diffSeconds,
+                //             ]);
 
-                            $rotations[]     = $currentRotation;
-                            $currentRotation = null;
-                            $currentSlotIdx  = 0;
-                            $legEvents       = [];
+                //             $rotations[]     = $currentRotation;
+                //             $currentRotation = null;
+                //             $currentSlotIdx  = 0;
+                //             $legEvents       = [];
 
-                            if (!$replayOnce) { $replayOnce = true; continue; }
-                            $replayOnce = false;
-                            $i++;
-                            continue;
-                        }
-                    }
-                }
+                //             if (!$replayOnce) { $replayOnce = true; continue; }
+                //             $replayOnce = false;
+                //             $i++;
+                //             continue;
+                //         }
+                //     }
+                // }
                 // ── Fin vérification 24h ─────────────────────────────────────────
 
                 $replayOnce = false;
@@ -404,78 +404,78 @@ class RotationCalculatorService
             if ($currentRotation !== null) {
 
                 // ── Cas spécial : dernier slot (end) non matché mais zone parent entrée ──
-                if ($currentSlotIdx === $totalSlots - 1) {
-                    $lastSlot      = $slots[$currentSlotIdx];
-                    $parentMatched = false;
+                // if ($currentSlotIdx === $totalSlots - 1) {
+                //     $lastSlot      = $slots[$currentSlotIdx];
+                //     $parentMatched = false;
 
-                    foreach ($lastSlot['legs'] as $slotLeg) {
-                        if ($slotLeg->reference_type !== 'zone') continue;
-                        $zone = \App\Models\Zone::find($slotLeg->reference_id);
-                        if (!$zone || empty($zone->parent_id)) continue;
+                //     foreach ($lastSlot['legs'] as $slotLeg) {
+                //         if ($slotLeg->reference_type !== 'zone') continue;
+                //         $zone = \App\Models\Zone::find($slotLeg->reference_id);
+                //         if (!$zone || empty($zone->parent_id)) continue;
 
-                        if (
-                            $event['normalized_type'] === GpsEventMapper::TYPE_ENTER_ZONE &&
-                            !empty($event['zone_id']) &&
-                            (int) $event['zone_id'] === (int) $zone->parent_id
-                        ) {
-                            $parentMatched = true;
-                            break;
-                        }
-                    }
+                //         if (
+                //             $event['normalized_type'] === GpsEventMapper::TYPE_ENTER_ZONE &&
+                //             !empty($event['zone_id']) &&
+                //             (int) $event['zone_id'] === (int) $zone->parent_id
+                //         ) {
+                //             $parentMatched = true;
+                //             break;
+                //         }
+                //     }
 
-                    if ($parentMatched) {
-                        $found     = false;
-                        $eventTime = Carbon::parse($event['dt']);
+                //     if ($parentMatched) {
+                //         $found     = false;
+                //         $eventTime = Carbon::parse($event['dt']);
 
-                        for ($j = $i + 1; $j < $totalEvts; $j++) {
-                            $futureEvent = $events[$j];
-                            $futureTime  = Carbon::parse($futureEvent['dt']);
+                //         for ($j = $i + 1; $j < $totalEvts; $j++) {
+                //             $futureEvent = $events[$j];
+                //             $futureTime  = Carbon::parse($futureEvent['dt']);
 
-                            if ($futureTime->diffInSeconds($eventTime, false) > $delaySeconds) break;
+                //             if ($futureTime->diffInSeconds($eventTime, false) > $delaySeconds) break;
 
-                            if ($this->slotMatchesEvent($lastSlot, $futureEvent) !== null) {
-                                $found = true;
-                                break;
-                            }
-                        }
+                //             if ($this->slotMatchesEvent($lastSlot, $futureEvent) !== null) {
+                //                 $found = true;
+                //                 break;
+                //             }
+                //         }
 
-                        if (!$found) {
-                            $completedAt = Carbon::parse($event['dt']);
-                            $duration    = (int) Carbon::parse($currentRotation->started_at)
-                                                    ->diffInSeconds($completedAt);
+                //         if (!$found) {
+                //             $completedAt = Carbon::parse($event['dt']);
+                //             $duration    = (int) Carbon::parse($currentRotation->started_at)
+                //                                     ->diffInSeconds($completedAt);
 
-                            $currentRotation->update([
-                                'completed_at'        => $completedAt,
-                                'duration_seconds'    => $duration,
-                                'status'              => 'acceptable',
-                                'is_valid'            => true,
-                                'invalidation_reason' => sprintf(
-                                    'Fin acceptée via zone parent "%s" — sous-zone non atteinte dans les 24h',
-                                    $event['reference_name'] ?? '?'
-                                ),
-                            ]);
+                //             $currentRotation->update([
+                //                 'completed_at'        => $completedAt,
+                //                 'duration_seconds'    => $duration,
+                //                 'status'              => 'acceptable',
+                //                 'is_valid'            => true,
+                //                 'invalidation_reason' => sprintf(
+                //                     'Fin acceptée via zone parent "%s" — sous-zone non atteinte dans les 24h',
+                //                     $event['reference_name'] ?? '?'
+                //                 ),
+                //             ]);
 
-                            Log::info('Rotation acceptable — fin via zone parent.', [
-                                'rotation_id' => $currentRotation->id,
-                                'zone_parent' => $event['reference_name'] ?? '?',
-                            ]);
+                //             Log::info('Rotation acceptable — fin via zone parent.', [
+                //                 'rotation_id' => $currentRotation->id,
+                //                 'zone_parent' => $event['reference_name'] ?? '?',
+                //             ]);
 
-                            $rotations[]     = $currentRotation;
-                            $currentRotation = null;
-                            $currentSlotIdx  = 0;
-                            $legEvents       = [];
+                //             $rotations[]     = $currentRotation;
+                //             $currentRotation = null;
+                //             $currentSlotIdx  = 0;
+                //             $legEvents       = [];
 
-                            if (!$replayOnce) { $replayOnce = true; continue; }
-                            $replayOnce = false;
-                            $i++;
-                            continue;
-                        }
-                        // Sous-zone trouvée dans les 24h → laisser le flux normal continuer
-                        $replayOnce = false;
-                        $i++;
-                        continue;
-                    }
-                }
+                //             if (!$replayOnce) { $replayOnce = true; continue; }
+                //             $replayOnce = false;
+                //             $i++;
+                //             continue;
+                //         }
+                //         // Sous-zone trouvée dans les 24h → laisser le flux normal continuer
+                //         $replayOnce = false;
+                //         $i++;
+                //         continue;
+                //     }
+                // }
 
                 $revisitHandled = false;
                 for ($prevIdx = 0; $prevIdx < $currentSlotIdx; $prevIdx++) {

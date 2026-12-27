@@ -117,7 +117,7 @@
         <table class="table-modern">
             <thead>
                 <tr>
-                    <th>Nom</th>
+                    <th>Transporteur</th>
                     <th>Immatriculation</th>
                     <th>Modèle</th>
                     <th>IMEI / SIM</th>
@@ -129,7 +129,7 @@
             <tbody>
                 @forelse($vehicles as $vehicle)
                     <tr>
-                        <td style="font-weight: 600; vertical-align: middle;">{{ $vehicle->name }}</td>
+                        <td style="font-weight: 600; vertical-align: middle;">{{ $vehicle->transporteur }}</td>
                         <td class="mono" style="vertical-align: middle;">
                             <span class="badge-immat">{{ $vehicle->plate_number ?? '—' }}</span>
                         </td>

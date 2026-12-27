@@ -1037,38 +1037,135 @@ class CalendarService
     }
 
 
+    /**
+     * Fusionne les plannings qui se chevauchent (ou se suivent) pour un même
+     * camion + même badge chauffeur + même import_calendar_id.
+     *
+     * Exemple :
+     *   1685TBK | 5283 | 2026-11-09 00:00 -> 2026-11-10 00:00 | 1.00 | D016 | Ibity-Antsirabe
+     *   1685TBK | 5283 | 2026-11-10 00:00 -> 2026-11-11 00:00 | 1.00 | D004 | Ambatomirahavavy
+     * devient :
+     *   1685TBK | 5283 | 2026-11-09 00:00 -> 2026-11-11 00:00 | 2.00 | D016 + D004 | Ibity-Antsirabe + Ambatomirahavavy
+     *
+     * - date_fin          : la plus grande date_fin du groupe
+     * - delais_route      : somme des délais de route du groupe
+     * - sigdep_reel       : valeurs distinctes jointes par " + "
+     * - adresse_livraison : valeurs distinctes jointes par " + "
+     *
+     * La première ligne (date_debut la plus ancienne) du groupe est conservée et mise à jour,
+     * les autres lignes du groupe sont supprimées.
+     */
     public static function CleanCalendar($planning){
         try{
-            $idsToDelete = DB::table('import_excel')
-                ->select('id')
-                ->whereRaw('(camion, badge_chauffeur, date_debut, date_fin) NOT IN (
-                    SELECT camion, badge_chauffeur, date_debut, MAX(date_fin)
-                    FROM import_excel
-                    GROUP BY camion, date_debut, badge_chauffeur
-                )')
+            // Étape 1 : Récupérer toutes les lignes du planning, triées par camion, badge puis dates
+            $rows = DB::table('import_excel')
                 ->where('import_calendar_id', $planning->id)
-                ->pluck('id');
-                
-            // Si rien à supprimer, on sort
-            if ($idsToDelete->isEmpty()) {
-                Log::info("CleanCalendar: Aucun doublon à supprimer pour import_calendar_id = $planning->id.");
+                ->whereNull('deleted_at')
+                ->orderBy('camion')
+                ->orderBy('badge_chauffeur')
+                ->orderBy('date_debut')
+                ->orderBy('date_fin')
+                ->orderBy('id')
+                ->get(['id', 'camion', 'badge_chauffeur', 'date_debut', 'date_fin', 'delais_route', 'sigdep_reel', 'adresse_livraison']);
+
+            $updates     = []; // id de la ligne conservée => nouvelles valeurs
+            $idsToDelete = []; // ids des lignes fusionnées dans une autre
+
+            $current = null; // groupe en cours de fusion
+
+            // Ajoute une valeur texte à une liste si elle n'est pas vide et pas déjà présente
+            $addUnique = function (array &$list, $value) {
+                $value = trim((string) $value);
+                if ($value !== '' && !in_array($value, $list, true)) {
+                    $list[] = $value;
+                }
+            };
+
+            // Enregistre le groupe en cours s'il a absorbé d'autres lignes
+            $flush = function () use (&$current, &$updates) {
+                if ($current && $current['merged']) {
+                    $updates[$current['id']] = [
+                        'date_fin'          => $current['date_fin'],
+                        'delais_route'      => $current['delais_route'],
+                        'sigdep_reel'       => mb_substr(implode(' + ', $current['sigdeps']), 0, 255),
+                        'adresse_livraison' => mb_substr(implode(' + ', $current['adresses']), 0, 255),
+                    ];
+                }
+            };
+
+            // Étape 2 : Parcourir les lignes et regrouper celles qui se chevauchent
+            foreach ($rows as $row) {
+                $sameKey = $current
+                    && $current['camion'] === $row->camion
+                    && $current['badge_chauffeur'] === $row->badge_chauffeur;
+
+                // Chevauchement : la ligne commence avant (ou exactement à) la fin du groupe en cours
+                if ($sameKey && strtotime($row->date_debut) <= strtotime($current['date_fin'])) {
+                    if (strtotime($row->date_fin) > strtotime($current['date_fin'])) {
+                        $current['date_fin'] = $row->date_fin;
+                    }
+
+                    // Délais de route : on additionne (NULL si aucune ligne n'a de valeur)
+                    if ($row->delais_route !== null) {
+                        $current['delais_route'] = round((float) $current['delais_route'] + (float) $row->delais_route, 2);
+                    }
+
+                    $addUnique($current['sigdeps'], $row->sigdep_reel);
+                    $addUnique($current['adresses'], $row->adresse_livraison);
+
+                    $current['merged'] = true;
+                    $idsToDelete[] = $row->id;
+                    continue;
+                }
+
+                // Pas de chevauchement : on clôture le groupe précédent et on en démarre un nouveau
+                $flush();
+
+                $current = [
+                    'id'              => $row->id,
+                    'camion'          => $row->camion,
+                    'badge_chauffeur' => $row->badge_chauffeur,
+                    'date_fin'        => $row->date_fin,
+                    'delais_route'    => $row->delais_route,
+                    'sigdeps'         => [],
+                    'adresses'        => [],
+                    'merged'          => false,
+                ];
+                $addUnique($current['sigdeps'], $row->sigdep_reel);
+                $addUnique($current['adresses'], $row->adresse_livraison);
+            }
+            $flush();
+
+            // Si rien à fusionner, on sort
+            if (empty($idsToDelete)) {
+                Log::info("CleanCalendar: Aucun chevauchement à fusionner pour import_calendar_id = $planning->id.");
                 return [
                     'status' => 'success',
-                    'message' => 'Aucun doublon trouvé à supprimer.',
+                    'message' => 'Aucun chevauchement trouvé.',
+                    'merged_count' => 0,
                     'deleted_count' => 0
                 ];
             }
 
-            // Étape 2 : Supprimer les doublons
-            $deleted = DB::table('import_excel')
-                ->whereIn('id', $idsToDelete)
-                ->delete();
+            // Étape 3 : Mettre à jour les lignes conservées et supprimer les autres (tout ou rien)
+            $deleted = 0;
+            DB::transaction(function () use ($updates, $idsToDelete, &$deleted) {
+                foreach ($updates as $id => $values) {
+                    DB::table('import_excel')->where('id', $id)->update($values);
+                }
 
-            Log::info("CleanCalendar: $deleted doublon(s) supprimé(s) pour import_calendar_id = $planning->id.");
+                foreach (array_chunk($idsToDelete, 1000) as $chunk) {
+                    $deleted += DB::table('import_excel')->whereIn('id', $chunk)->delete();
+                }
+            });
+
+            $merged = count($updates);
+            Log::info("CleanCalendar: $merged planning(s) fusionné(s), $deleted ligne(s) supprimée(s) pour import_calendar_id = $planning->id.");
 
             return [
                 'status' => 'success',
-                'message' => "$deleted doublon(s) supprimé(s).",
+                'message' => "$merged planning(s) fusionné(s), $deleted ligne(s) supprimée(s).",
+                'merged_count' => $merged,
                 'deleted_count' => $deleted
             ];
         }catch (\Exception $e) {
@@ -1085,5 +1182,4 @@ class CalendarService
     }
 
 
-  
 }
